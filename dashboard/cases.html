@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WatchDog — Cases</title>
+  <link rel="icon" type="image/png" href="assets/logo.png"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<style>
+    .cases-tabs { display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+    .cases-tab {
+      padding: 8px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1.5px solid var(--border); background: var(--panel);
+      color: var(--text-2); font-family: var(--font); transition: all 0.2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .cases-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 4px 12px rgba(31,127,216,0.25); }
+    .cases-tab .tab-count { background: rgba(255,255,255,0.25); border-radius: 999px; padding: 1px 7px; font-size: 11px; }
+    .cases-tab:not(.active) .tab-count { background: var(--soft-2); color: var(--text-2); }
+    .case-stripe { width: 4px; border-radius: 2px; min-height: 40px; flex-shrink: 0; }
+    .stripe-investigating { background: #16a34a; }
+    .stripe-closed        { background: #dc2626; }
+    .stripe-referred      { background: #1a6fd4; }
+    .case-row { display:flex; align-items:center; gap:14px; background:var(--panel); border-radius:14px; padding:14px 16px; margin-bottom:8px; border:1px solid var(--border); transition:box-shadow 0.2s; }
+    .case-row:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .case-main { flex:1; min-width:0; }
+    .case-title { font-size:13.5px; font-weight:600; color:var(--heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:5px; }
+    .case-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .case-meta-item { font-size:12px; color:var(--text-2); display:flex; align-items:center; gap:4px; }
+    .case-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+    .btn-sm { height:32px; padding:0 14px; border-radius:8px; font-size:12px; font-weight:600; border:none; cursor:pointer; font-family:var(--font); transition:all 0.15s; display:flex; align-items:center; gap:6px; }
+    .btn-view   { background:var(--soft-2); color:var(--text-2); }
+    .btn-view:hover { background:var(--soft-3); }
+    .btn-refer  { background:rgba(26,111,212,0.1); color:var(--blue); }
+    .btn-refer:hover { background:rgba(26,111,212,0.18); }
+    .btn-close  { background:rgba(220,38,38,0.08); color:#dc2626; }
+    .btn-close:hover { background:rgba(220,38,38,0.15); }
+    .referred-tag    { display:inline-flex; align-items:center; gap:5px; background:rgba(26,111,212,0.08); color:var(--blue); border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:600; }
+    .closed-tag      { display:inline-flex; align-items:center; gap:5px; background:rgba(220,38,38,0.08); color:#dc2626; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:600; }
+    .investigating-tag { display:inline-flex; align-items:center; gap:5px; background:rgba(22,163,74,0.08); color:#16a34a; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:600; }
+    .empty-state { text-align:center; padding:60px 20px; color:var(--text-2); font-size:14px; }
+    .empty-state svg { opacity:0.3; margin-bottom:12px; }
+  </style>
+<body>
+<div class="page-shell">
+  <div class="app-frame">
+
+<aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="assets/logo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+          <svg style="display:none" viewBox="0 0 64 64" fill="none">
+            <path d="M17 8c6 1 11 5 15 11l7-3c4 1 8 4 10 8-4 1-7 4-9 8 2 3 3 6 3 10 0 11-9 20-21 20S1 53 1 42c0-8 4-16 11-20l-2-9 7-5Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 26c4-3 9-4 14-4 8 0 14 3 18 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="31" cy="28" r="1.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-name">WatchDog</div>
+      </div>
+      <nav class="nav-list">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1.6" fill="currentColor"/></svg></span><span>DASHBOARD</span></a>
+        <a href="alerts.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5 20 18a1.2 1.2 0 0 1-1.03 1.8H5.03A1.2 1.2 0 0 1 4 18L12 4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg></span><span>ALERTS</span></a>
+        <a href="escalations.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 5h10l-2.2 4 2.2 4H6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>ESCALATIONS</span></a>
+        <a href="cases.html" class="nav-item active"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>CASES</span></a>
+        <a href="reports.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.8h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3.8V8h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12.2h6M9 15.8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>REPORTS</span></a>
+        <a href="settings.html" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.4l1.25 1.85 2.22-.3.89 2.05 2.14.7-.33 2.2L20 12l-1.83 1.1.33 2.2-2.14.7-.89 2.05-2.22-.3L12 20.6l-1.25-1.85-2.22.3-.89-2.05-2.14-.7.33-2.2L4 12l1.83-1.1-.33-2.2 2.14-.7.89-2.05 2.22.3L12 3.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/></svg></span><span>SETTINGS</span></a>
+      </nav>
+    </aside>
+
+    <main class="content-surface">
+      <header class="topbar">
+        <label class="search-field">
+          <span class="search-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.8" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <input type="text" placeholder="Search"/>
+        </label>
+        <div class="topbar-actions">
+          <div class="top-pill"><span id="topbar-date">--.--.----</span><span class="top-pill-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="14" rx="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M8 4v4M16 4v4M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>
+          <div class="profile-wrap" style="position:relative">
+            <div class="profile-pill" id="profile-pill" style="cursor:pointer">
+              <span class="avatar">🛡️</span>
+              <span id="user-display-name">...</span>
+            </div>
+            <div class="profile-dropdown" id="profile-dropdown">
+              <div class="profile-dropdown-name" id="profile-dropdown-name">...</div>
+              <div class="profile-dropdown-title" id="profile-dropdown-title"></div>
+              <div class="profile-dropdown-divider"></div>
+              <button class="profile-dropdown-item profile-dropdown-manage" id="profile-dropdown-manage" style="display:none;color:#1a6fd4" onclick="openManagePanel()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                Manage Team
+              </button>
+              <div class="profile-dropdown-divider"></div>
+              <button class="profile-dropdown-item" onclick="doLogout()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-inner">
+        <div class="cases-tabs">
+          <button class="cases-tab active" id="tab-my" onclick="switchCasesTab('my')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            My Cases <span class="tab-count" id="count-my">0</span>
+          </button>
+          <button class="cases-tab" id="tab-referred" onclick="switchCasesTab('referred')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+            Referred <span class="tab-count" id="count-referred">0</span>
+          </button>
+          <button class="cases-tab" id="tab-closed" onclick="switchCasesTab('closed')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Closed <span class="tab-count" id="count-closed">0</span>
+          </button>
+          <button class="cases-tab" id="tab-all" onclick="switchCasesTab('all')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            All Cases <span class="tab-count" id="count-all">0</span>
+          </button>
+        </div>
+
+        <div id="cases-list"></div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/manage.js"></script>
+<script src="js/cases.js"></script>
+</body>
